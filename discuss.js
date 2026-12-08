@@ -7,7 +7,7 @@ import { collection, doc, query, orderBy, limit, startAfter, getDocs, getDoc, se
   writeBatch, serverTimestamp, arrayUnion, arrayRemove, getCountFromServer }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const EXAMS = ["IIT JAM", "CUET PG", "TIFR", "GATE", "CSIR NET", "Other"];
+const EXAMS = ["JEE",  "NEET",  "NDA",  "SSC", "RAILWAYS", "Other"];
 const MAXT = 1000;          // max characters in a question / answer
 const PAGE = 15;            // questions per page
 const HIDE_AT = 3;          // a post reported by this many different people is hidden
