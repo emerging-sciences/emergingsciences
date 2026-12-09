@@ -40,8 +40,18 @@ table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #
 .big{font-size:34px;font-weight:700;color:#1f6fd1}
 @media(max-width:820px){.wrap{flex-direction:column;height:auto}.side{width:auto}.qb{min-height:50vh}}
 body{padding-bottom:96px}body.testing{padding-bottom:0}body.testing .bnav{display:none}
+.tabs button:disabled{opacity:.5;cursor:not-allowed}.tabs button.on:disabled{opacity:1;cursor:default}.tabs button small{opacity:.8;margin-left:4px}
+.pass{background:#f7f8fb;border:1px solid #ccd;border-left:4px solid #1f6fd1;border-radius:4px;padding:10px 14px;margin-bottom:12px;max-height:42vh;overflow:auto;font-size:16px;line-height:1.6}
+.pass table{width:auto;font-size:15px}
+.lang{display:flex;gap:0;margin:0 0 10px;float:right}.lang button{border:1px solid #1f6fd1;background:#fff;color:#1f6fd1;padding:5px 14px;cursor:pointer;font-weight:600}.lang button:first-child{border-radius:4px 0 0 4px}.lang button:last-child{border-radius:0 4px 4px 0}.lang .on{background:#1f6fd1;color:#fff}
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#d9381e;color:#fff;padding:10px 18px;border-radius:6px;z-index:12;font-weight:600;box-shadow:0 4px 14px #0004;max-width:92vw;text-align:center}
+#calc{position:fixed;right:14px;bottom:14px;width:250px;background:#fff;border:2px solid #556;border-radius:8px;z-index:8;padding:8px;box-shadow:0 6px 22px #0005}
+#calc input{width:100%;font-size:20px;text-align:right;padding:6px;border:1px solid #889;border-radius:4px;margin-bottom:6px}
+#calc .g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#calc .g button{padding:9px 0;font-size:15px;cursor:pointer;border:1px solid #99a;background:#f4f6fa;border-radius:3px}
+#calcb{background:#fff;color:#000;border:0;border-radius:4px;padding:5px 10px;font-weight:700;cursor:pointer;display:none}
+@media(max-width:820px){#timer{font-size:12px;padding:4px 8px}header b{font-size:15px}header span[style]{display:none}}
 </style></head><body>
-<header><img src="logo-icon.png" alt=""><b>Emerging Sciences</b><span style="opacity:.8">| Mock Test</span><span class="sp"></span><span id="timer"></span><a id="exit" href="mock.html" style="color:#fff;text-decoration:none;font-size:13px;border:1px solid #fff5;border-radius:6px;padding:5px 10px">✕ Exit</a></header>
+<header><img src="logo-icon.png" alt=""><b>Emerging Sciences</b><span style="opacity:.8">| Mock Test</span><span class="sp"></span><button id="calcb" onclick="calcToggle()">🖩 Calculator</button><span id="timer"></span><a id="exit" href="mock.html" style="color:#fff;text-decoration:none;font-size:13px;border:1px solid #fff5;border-radius:6px;padding:5px 10px">✕ Exit</a></header>
 <div id="app"></div>
 <script src="mocks.js"></script>
 <script src="exam-info.js"></script>
@@ -59,6 +69,23 @@ const CFG=T.cfg,Q=T.q;
    "Attempt any N of M" sections (old NEET / JEE Main Section B, CUET UG 40-of-50, CSIR NET, CMI Part B): in the test's cfg write  pick:{B:10}  (section key : N).
    Rule used = NTA's: if more than N questions of that section are answered, only the FIRST N answered (in the order the candidate answered them) are evaluated; extra answers are ignored.
    Max marks count only N questions of such a section. Not supported yet (needs an engine change when such a mock is made): written / proof answers (ISI PMB, CMI Part B, TIFR Stage II). */
+let LANG='en';try{LANG=localStorage.getItem('es_lang')==='hi'?'hi':'en'}catch(e){}
+const TX={
+ en:{tq:'Total Questions',mm:'Maximum Marks',du:'Duration',mn:'minutes',ms:'Marking Scheme',pt:'pattern',sec:'Section',qs:'Questions',mk:'Marks',ng:'Negative marking',tot:'Total',att:'attempt',offi:'Official',inst:'instructions',fol:'Follows',im:'Instructions for this mock',tw:'Test window instructions',none:'None',all:'All sections',only:'only',np:'no partial marking',mark:'mark',marks:'marks',nm:'Candidate name',nmp:'Your name',ag:'I have read and understood the instructions.',st:'Start Test',
+  l1:'Not Visited',l2:'Not Answered',l3:'Answered',l4:'Marked for Review',l5:'Answered &amp; Marked for Review (will be evaluated)',
+  u1:'Unattempted questions carry zero marks. The test auto-submits when the timer ends.',
+  u2:'Questions "Marked for Review" with an answer are evaluated; without an answer they are treated as unattempted.',
+  cn:'No calculator is provided in this test (as in the real exam). Use paper for rough work.',cb:'An on-screen calculator is available from the button in the top bar.',cs:'An on-screen scientific calculator is available from the button in the top bar (angles in degrees).',
+  sect:(n,list,early)=>`<b>Sectional timing:</b> this test has <b>${n} sections</b>, each with its own timer (${list}). The sections come in this fixed order. When the time of a section is over, it closes automatically and the next section starts; you <b>cannot go back</b> to a closed section and unused time is <b>not</b> carried forward. Inside a section you can move freely between its questions.${early?' You may close a section early with "Submit Section".':''}`,
+  TN:{MCQ:'MCQ (one correct option)',MSQ:'MSQ (one or more correct options)',NAT:'NAT (numerical answer)'},mx:(c,m)=>c+' × '+m+' mark'+(m==1?'':'s'),mins:m=>m+' min',ohi:'',lang:'Instructions language'},
+ hi:{tq:'कुल प्रश्न',mm:'अधिकतम अंक',du:'अवधि',mn:'मिनट',ms:'अंक योजना',pt:'पैटर्न',sec:'सेक्शन',qs:'प्रश्न',mk:'अंक',ng:'नेगेटिव मार्किंग',tot:'कुल',att:'हल करने हैं',offi:'आधिकारिक',inst:'निर्देश',fol:'आधार',im:'इस मॉक के निर्देश',tw:'टेस्ट विंडो के निर्देश',none:'नहीं',all:'सभी सेक्शन',only:'केवल',np:'आंशिक अंक नहीं',mark:'अंक',marks:'अंक',nm:'अभ्यर्थी का नाम',nmp:'आपका नाम',ag:'मैंने निर्देश पढ़ और समझ लिए हैं।',st:'टेस्ट शुरू करें',
+  l1:'देखा नहीं गया',l2:'उत्तर नहीं दिया',l3:'उत्तर दिया',l4:'समीक्षा के लिए चिह्नित',l5:'उत्तर दिया और समीक्षा के लिए चिह्नित (जाँचा जाएगा)',
+  u1:'हल न किए गए प्रश्नों के 0 अंक हैं। टाइमर समाप्त होते ही टेस्ट अपने-आप जमा हो जाता है।',
+  u2:'उत्तर के साथ "समीक्षा के लिए चिह्नित" प्रश्न जाँचे जाते हैं; बिना उत्तर वाले चिह्नित प्रश्न हल न किए माने जाते हैं।',
+  cn:'इस टेस्ट में कैलकुलेटर नहीं मिलेगा (असली परीक्षा की तरह)। रफ़ कार्य के लिए कागज़ का उपयोग करें।',cb:'ऊपर की पट्टी के बटन से ऑन-स्क्रीन कैलकुलेटर उपलब्ध है।',cs:'ऊपर की पट्टी के बटन से ऑन-स्क्रीन साइंटिफिक कैलकुलेटर उपलब्ध है (कोण डिग्री में)।',
+  sect:(n,list,early)=>`<b>सेक्शनल टाइमिंग:</b> इस टेस्ट में <b>${n} सेक्शन</b> हैं और हर सेक्शन का अपना टाइमर है (${list})। सेक्शन इसी निश्चित क्रम में आते हैं। किसी सेक्शन का समय पूरा होते ही वह अपने-आप बंद हो जाता है और अगला सेक्शन शुरू हो जाता है; बंद हो चुके सेक्शन में आप <b>वापस नहीं जा सकते</b> और बचा हुआ समय अगले सेक्शन में <b>नहीं जुड़ता</b>। एक सेक्शन के अंदर आप प्रश्नों के बीच कहीं भी जा सकते हैं।${early?' "Submit Section" से आप सेक्शन समय से पहले बंद कर सकते हैं।':''}`,
+  TN:{MCQ:'MCQ (एक सही विकल्प)',MSQ:'MSQ (एक या अधिक सही विकल्प)',NAT:'NAT (संख्यात्मक उत्तर)'},mx:(c,m)=>c+' × '+m+' अंक',mins:m=>m+' मिनट',lang:'निर्देशों की भाषा'}
+};
 const NOTE_NAT='Type the numerical answer using the on-screen keypad. No negative marking.';
 const NOTE_MSQ='Full marks only if <i>all</i> correct options (and no wrong option) are selected. No negative marking and no partial marking.';
 const RULES={
@@ -84,7 +111,7 @@ const RULES={
  nda:{name:'NDA & NA',neg:q=>q.m/3,note:{MCQ:'Four alternatives, only one is correct. A wrong answer costs one-third of the marks of that question (Mathematics 2.5 → −0.83; General Ability Test 4 → −1.33). Unanswered 0.'}},
  iafxy:{name:'Air Force Agniveervayu',neg:q=>q.m*0.25,note:{MCQ:'Correct answer +1; incorrect answer −0.25; unanswered 0.'}},
  navy:{name:'Navy Agniveer',neg:q=>q.m*0.25,note:{MCQ:'The negative marking used in this mock is shown in the table above (confirm the rule in the notification of your batch on joinindiannavy.gov.in).'}},
- cgl:{name:'SSC CGL (Tier-I)',neg:q=>q.m*0.25,note:{MCQ:'Correct answer +2; incorrect answer −0.50; unanswered 0.'}},
+ cgl:{name:'SSC CGL (Tier-I)',neg:q=>q.m*0.25,note:{MCQ:'Four options, only one is correct. Correct answer +2; incorrect answer −0.50; unanswered 0.'},hi:{MCQ:'चार विकल्पों में से केवल एक सही है। सही उत्तर पर +2, गलत उत्तर पर −0.50 और बिना उत्तर के 0 अंक।'}},
  chsl:{name:'SSC CHSL (Tier-I)',neg:q=>q.m*0.25,note:{MCQ:'Correct answer +2; incorrect answer −0.50; unanswered 0.'}},
  /* MTS: name the sections of Session I NM / RE and of Session II GA / EN in cfg.secs, so that only Session II (GA, EN) carries −1 */
  mts:{name:'SSC MTS & Havaldar',neg:q=>/^(GA|EN)/.test(q.s)?1:0,note:{MCQ:'Session I (Numerical Ability, Reasoning): +3, no negative marking. Session II (General Awareness, English): +3, −1 for every wrong answer.'}},
@@ -95,10 +122,20 @@ const RULES={
  alp:{name:'RRB ALP',neg:q=>q.m/3,note:{MCQ:'Correct answer +1; incorrect answer −1/3; unanswered 0.'}},
  rrbje:{name:'RRB JE',neg:q=>q.m/3,note:{MCQ:'Correct answer +1; incorrect answer −1/3; unanswered 0.'}}
 };
-const EXID=String(CFG.exam||new URLSearchParams(location.search).get('t')||'').split('-')[0].toLowerCase(),RULE=RULES[EXID]||RULES._,EXI=(window.ES_EXAMINFO||{})[EXID];
+const EXID=String(CFG.exam||new URLSearchParams(location.search).get('t')||'').split('-')[0].toLowerCase(),
+ RULE=RULES[CFG.rule||EXID]||RULES[EXID]||RULES._,EXI=(window.ES_EXAMINFO||{})[CFG.info||EXID];
+/* ===== Sectional timing + calculator (taken from cfg first, else from the exam's block in exam-info.js) =====
+   secTime : minutes per section (number, or {KEY:minutes}). 0 / missing = one common timer for the whole test.
+   secEarly: true = candidate may submit a section before its time (default false: section closes only when its time ends).
+   Sections are always taken in the order they appear in the question list q; no going back to a closed section.
+   calc    : '' / 'basic' / 'sci' = on-screen calculator in the test window (default none). */
+const ST=CFG.secTime!==undefined?CFG.secTime:(EXI&&EXI.secTime)||0,
+ CALC=CFG.calc!==undefined?CFG.calc:(EXI&&EXI.calc)||'',SEARLY=!!CFG.secEarly,
+ SEC=[...new Set(Q.map(x=>x.s))],secMin=k=>typeof ST=='object'?(ST[k]||0):ST,STIME=!!ST&&SEC.every(k=>secMin(k)>0);
+const TOTMIN=STIME?SEC.reduce((a,k)=>a+secMin(k),0):CFG.minutes;
 const neg=q=>{if(q.t=='MSQ'||(q.t=='NAT'&&!RULE.natNeg))return 0;const a=CFG.negAbs,fq=CFG.negFrac;
  if(q.n!==undefined)return q.n;if(a&&a[q.s]!==undefined)return a[q.s];if(fq&&fq[q.s]!==undefined)return fq[q.s]*q.m;return RULE.neg(q)};
-const fr=x=>{if(Math.abs(x-Math.round(x))<1e-4)return String(Math.round(x));for(const d of [2,3,4,8]){const n=x*d;if(Math.abs(n-Math.round(n))<1e-4)return Math.round(n)+'/'+d}return String(+x.toFixed(3))};
+const fr=x=>{if(Math.abs(x-Math.round(x))<1e-4)return String(Math.round(x));if(Math.abs(x*100-Math.round(x*100))<1e-6)return String(+x.toFixed(2));for(const d of [2,3,4,8]){const n=x*d;if(Math.abs(n-Math.round(n))<1e-4)return Math.round(n)+'/'+d}return String(+x.toFixed(3))};
 /* ===== Engine ===== */
 const $=s=>document.querySelector(s),app=$('#app'),LET='ABCD',f=n=>String(n).padStart(2,'0');
 let S,endT,tm,nm='';
@@ -117,40 +154,80 @@ const upd=()=>{const e=$('#pk');if(e)e.innerHTML=pkHtml()};
 const mth=()=>window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
 const CL=['nv','n','a','m','am'];
 const leg=`<div class=leg><span><i>1</i>Not Visited</span><span><i class=n>2</i>Not Answered</span><span><i class=a>3</i>Answered</span><span><i class=m>4</i>Marked for Review</span><span style="grid-column:span 2"><i class=am>5</i>Answered &amp; Marked for Review (will be evaluated)</span></div>`;
+const sn=k=>LANG=='hi'&&CFG.secsHi&&CFG.secsHi[k]?CFG.secsHi[k]:CFG.secs[k];
+function setLang(l){const n=$('#nm');if(n)nm=n.value;LANG=l;try{localStorage.setItem('es_lang',l)}catch(e){}const g=$('#ag')&&$('#ag').checked;intro();if(g){$('#ag').checked=true;$('#gb').disabled=false}}
 function intro(){
- const secs=[...new Set(Q.map(x=>x.s))],tot=secs.reduce((a,s)=>a+maxOf(s),0),req=secs.reduce((a,s)=>a+needOf(s),0),qTxt=Q.length+(req!=Q.length?' <small>(attempt '+req+')</small>':'');
- const mixTxt=z=>{const c={};z.forEach(q=>c[q.m]=(c[q.m]||0)+1);return Object.keys(c).map(Number).sort((a,b)=>a-b).map(m=>c[m]+' × '+m+' mark'+(m==1?'':'s')).join(', ')};
+ if(LANG=='hi'&&!(EXI&&EXI.hi))LANG='en';
+ const T=TX[LANG],E=LANG=='hi'?Object.assign({},EXI,EXI.hi):EXI,
+ tot=SEC.reduce((a,k)=>a+maxOf(k),0),req=SEC.reduce((a,k)=>a+needOf(k),0),qTxt=Q.length+(req!=Q.length?' <small>('+T.att+' '+req+')</small>':'');
+ const mixTxt=z=>{const c={};z.forEach(q=>c[q.m]=(c[q.m]||0)+1);return Object.keys(c).map(Number).sort((a,b)=>a-b).map(m=>T.mx(c[m],m)).join(', ')};
  const negTxt=z=>{const parts=[...new Set(z.map(q=>q.t))].map(t=>{const g={};z.filter(q=>q.t==t).forEach(q=>{g[q.m+'|'+neg(q)]=[q.m,neg(q)]});const a=Object.values(g).sort((x,y)=>x[0]-y[0]);
-   return {t:t,txt:a.every(x=>!x[1])?'None':a.map(x=>(x[1]?'−'+fr(x[1]):'None')+(a.length>1?' ('+x[0]+'-mark)':'')).join(', ')}});
-  if(parts.length==1)return parts[0].txt+(parts[0].t=='MSQ'&&parts[0].txt=='None'?' (no partial marking)':'');
+   return {t:t,none:a.every(x=>!x[1]),txt:a.every(x=>!x[1])?T.none:a.map(x=>(x[1]?'−'+fr(x[1]):T.none)+(a.length>1?' ('+x[0]+'-'+T.mark+')':'')).join(', ')}});
+  if(parts.length==1)return parts[0].txt+(parts[0].t=='MSQ'&&parts[0].none?' ('+T.np+')':'');
   return parts.map(x=>x.t+': '+x.txt).join('; ')};
- const pat=secs.map(s=>{const z=Q.filter(x=>x.s==s);return '<tr><td>'+CFG.secs[s]+'</td><td>'+z.length+' ('+mixTxt(z)+')'+(PICK[s]?'<br><b>Attempt any '+needOf(s)+'</b>':'')+'</td><td>'+maxOf(s)+'</td><td>'+negTxt(z)+'</td></tr>'}).join('');
- const ns=secs.filter(s=>Q.some(q=>q.s==s&&neg(q)>0)),nsTxt=!ns.length?'None':ns.length==secs.length?'All sections':'Section '+ns.join(' &amp; ')+' only';
- const TN={MCQ:'MCQ (one correct option)',MSQ:'MSQ (one or more correct options)',NAT:'NAT (numerical answer)'};
- const ins=[...new Set(Q.map(x=>x.t))].map(t=>'<li><b>'+(TN[t]||t)+':</b> '+(RULE.note[t]||RULES._.note[t])+'</li>').join('');
- app.innerHTML=`<div class=card><h2>${CFG.title}</h2><p>Total Questions: <b>${qTxt}</b> &nbsp;·&nbsp; Maximum Marks: <b>${tot}</b> &nbsp;·&nbsp; Duration: <b>${CFG.minutes} minutes</b></p>
- <h3>Marking Scheme${RULE.name?' — '+RULE.name+' pattern':''}</h3><table><tr><th>Section</th><th>Questions</th><th>Marks</th><th>Negative marking</th></tr>${pat}<tr><th>Total</th><th>${qTxt}</th><th>${tot}</th><th>${nsTxt}</th></tr></table>${EXI?`<h3>Official ${EXI.short} instructions</h3><p style="margin:0 0 6px;font-size:13px;color:#556">${EXI.org} · ${EXI.mode}<br>Follows: ${EXI.asof}</p><ul>${EXI.lines.map(x=>'<li>'+x+'</li>').join('')}</ul>`:''}
- ${CFG.instr&&CFG.instr.length?`<h3>Instructions for this mock</h3><ul>${CFG.instr.map(x=>'<li>'+x+'</li>').join('')}</ul>`:''}
- <h3>Test window instructions</h3><ul>
+ const pat=SEC.map(k=>{const z=Q.filter(x=>x.s==k);return '<tr><td>'+sn(k)+(STIME?'<br><small>'+T.mins(secMin(k))+'</small>':'')+'</td><td>'+z.length+' ('+mixTxt(z)+')'+(PICK[k]?'<br><b>Attempt any '+needOf(k)+'</b>':'')+'</td><td>'+maxOf(k)+'</td><td>'+negTxt(z)+'</td></tr>'}).join('');
+ const ns=SEC.filter(k=>Q.some(q=>q.s==k&&neg(q)>0)),nsTxt=!ns.length?T.none:ns.length==SEC.length?T.all:T.sec+' '+ns.join(' &amp; ')+' '+T.only;
+ const nt=t=>(LANG=='hi'&&RULE.hi&&RULE.hi[t])||RULE.note[t]||RULES._.note[t];
+ const ins=[...new Set(Q.map(x=>x.t))].map(t=>'<li><b>'+(T.TN[t]||t)+':</b> '+nt(t)+'</li>').join('');
+ const secLine=STIME?'<li>'+T.sect(SEC.length,SEC.map(k=>sn(k)+' — '+T.mins(secMin(k))).join('; '),SEARLY)+'</li>':'',
+  calcLine='<li>'+(CALC=='sci'?T.cs:CALC?T.cb:T.cn)+'</li>',
+  mi=LANG=='hi'&&CFG.instrHi?CFG.instrHi:CFG.instr,
+  leg=`<div class=leg><span><i>1</i>${T.l1}</span><span><i class=n>2</i>${T.l2}</span><span><i class=a>3</i>${T.l3}</span><span><i class=m>4</i>${T.l4}</span><span style="grid-column:span 2"><i class=am>5</i>${T.l5}</span></div>`;
+ app.innerHTML=`<div class=card>${EXI&&EXI.hi?`<div class=lang title="${TX.en.lang} / ${TX.hi.lang}"><button class="${LANG=='en'?'on':''}" onclick="setLang('en')">English</button><button class="${LANG=='hi'?'on':''}" onclick="setLang('hi')">हिन्दी</button></div>`:''}<h2>${CFG.title}</h2><p>${T.tq}: <b>${qTxt}</b> &nbsp;·&nbsp; ${T.mm}: <b>${tot}</b> &nbsp;·&nbsp; ${T.du}: <b>${TOTMIN} ${T.mn}</b></p>
+ <h3>${T.ms}${RULE.name?' — '+RULE.name+' '+T.pt:''}</h3><table><tr><th>${T.sec}</th><th>${T.qs}</th><th>${T.mk}</th><th>${T.ng}</th></tr>${pat}<tr><th>${T.tot}</th><th>${qTxt}</th><th>${tot}</th><th>${nsTxt}</th></tr></table>${E?`<h3>${T.offi} ${E.short} ${T.inst}</h3><p style="margin:0 0 6px;font-size:13px;color:#556">${E.org} · ${E.mode}<br>${T.fol}: ${E.asof}</p><ul>${E.lines.map(x=>'<li>'+x+'</li>').join('')}</ul>`:''}
+ ${mi&&mi.length?`<h3>${T.im}</h3><ul>${mi.map(x=>'<li>'+x+'</li>').join('')}</ul>`:''}
+ <h3>${T.tw}</h3><ul>
+ ${secLine}${calcLine}
  ${ins}
  ${Object.keys(PICK).length?'<li><b>Attempt any N:</b> in sections marked "Attempt any N", answer only N questions. If you answer more than N, only the <i>first N questions you answered</i> (in the order you answered them) are evaluated; the extra answers are ignored. Use "Clear Response" if you change your mind.</li>':''}
- <li>Unattempted questions carry zero marks. The test auto-submits when the timer ends.</li>
- <li>Questions "Marked for Review" with an answer are evaluated; without an answer they are treated as unattempted.</li></ul>${leg}
- <p>Candidate name: <input type=text id=nm placeholder="Your name"></p>
- <label><input type=checkbox id=ag> I have read and understood the instructions.</label><br><br><button class=go id=gb disabled>Start Test</button></div>`;
+ <li>${T.u1}</li>
+ <li>${T.u2}</li></ul>${leg}
+ <p>${T.nm}: <input type=text id=nm placeholder="${T.nmp}" value="${nm.replace(/"/g,'&quot;')}"></p>
+ <label><input type=checkbox id=ag> ${T.ag}</label><br><br><button class=go id=gb disabled>${T.st}</button></div>`;
  $('#ag').onchange=e=>$('#gb').disabled=!e.target.checked;
  $('#gb').onclick=()=>{nm=$('#nm').value.trim()||'Candidate';start()};
 }
+const firstOf=k=>secIx(k)[0],lastOf=k=>{const z=secIx(k);return z[z.length-1]};
 function start(){
- S={i:0,ans:Q.map(q=>q.t=='NAT'?'':[]),st:Q.map(()=>0),sq:Q.map(()=>0),n:0};S.st[0]=1;
- endT=Date.now()+CFG.minutes*60000;tm=setInterval(tick,500);tick();
- onbeforeunload=e=>{e.preventDefault();e.returnValue=''};$('#timer').style.display='block';document.body.classList.add('testing');draw();
+ S={i:0,ans:Q.map(q=>q.t=='NAT'?'':[]),st:Q.map(()=>0),sq:Q.map(()=>0),n:0,sec:0,done:false};
+ if(STIME){S.i=firstOf(SEC[0]);S.secEnd=Date.now()+secMin(SEC[0])*60000}else endT=Date.now()+CFG.minutes*60000;
+ S.st[S.i]=1;
+ tm=setInterval(tick,500);onbeforeunload=e=>{e.preventDefault();e.returnValue=''};$('#timer').style.display='block';if(CALC)$('#calcb').style.display='inline-block';document.body.classList.add('testing');tick();draw();
+}
+function toast(t){const o=$('#toast');if(o)o.remove();const d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5500)}
+/* close the current section (time over, or submitted early) and open the next one; after the last section the test ends */
+function advance(auto){
+ const k=SEC[S.sec];commit(S.i,mk(S.i));
+ if(S.sec>=SEC.length-1){finish();return}
+ S.sec++;const nk=SEC[S.sec];S.secEnd=(auto?S.secEnd:Date.now())+secMin(nk)*60000;
+ S.i=firstOf(nk);if(!S.st[S.i])S.st[S.i]=1;
+ document.querySelectorAll('.ov').forEach(e=>e.remove());
+ toast((auto?'Time is over for “'+CFG.secs[k]+'”. ':'“'+CFG.secs[k]+'” submitted. ')+'Now: '+CFG.secs[nk]+' ('+secMin(nk)+' min). You cannot go back.');
+ draw();
 }
 function tick(){
- const r=Math.max(0,Math.ceil((endT-Date.now())/1000));
+ if(S&&S.done)return;
+ const now=Date.now();
+ if(STIME){let g=0;while(!S.done&&now>=S.secEnd&&g++<8)advance(true);if(S.done)return;
+  const r=Math.max(0,Math.ceil((S.secEnd-now)/1000)),after=SEC.slice(S.sec+1).reduce((a,k)=>a+secMin(k)*60,0),t=r+after;
+  $('#timer').innerHTML='Section: <span'+(r<=60?' style="color:#d9381e"':'')+'>'+f(Math.floor(r/60))+':'+f(r%60)+'</span> &nbsp;|&nbsp; Total: '+f(Math.floor(t/3600))+':'+f(Math.floor(t%3600/60))+':'+f(t%60);return}
+ const r=Math.max(0,Math.ceil((endT-now)/1000));
  $('#timer').textContent='Time Left: '+f(Math.floor(r/3600))+':'+f(Math.floor(r%3600/60))+':'+f(r%60);
  if(!r)finish();
 }
+/* next / previous question: inside the current section when sectional timing is on */
+const nxt=()=>STIME?(S.i>=lastOf(SEC[S.sec])?firstOf(SEC[S.sec]):S.i+1):(S.i+1)%Q.length,
+ prv=()=>STIME?Math.max(firstOf(SEC[S.sec]),S.i-1):Math.max(0,S.i-1);
+/* ---- on-screen calculator (only when cfg.calc / exam-info calc is set) ---- */
+let CXA=[],CXR='';
+function calcToggle(){const o=$('#calc');if(o){o.remove();return}CXA=[];CXR='';
+ const sci=CALC=='sci',ks=[...(sci?['sin(','cos(','tan(','log(','ln(','sqrt(','^','pi']:[]),'C','⌫','(',')','7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'],d=document.createElement('div');d.id='calc';
+ d.innerHTML='<input id=cdisp readonly value="0"><div class=g>'+ks.map(k=>'<button onclick="cc(\''+k+'\')">'+k.replace('sqrt(','√(').replace('*','×').replace('/','÷')+'</button>').join('')+'</div>';document.body.appendChild(d)}
+function cc(k){const D=()=>$('#cdisp').value=(CXR!==''?CXR:CXA.join('').replace(/\*/g,'×').replace(/\//g,'÷'))||'0';
+ if(k=='C'){CXA=[];CXR=''}else if(k=='⌫'){CXR='';CXA.pop()}
+ else if(k=='='){try{const R=x=>Math.PI/180*x,v=Function('sin','cos','tan','log','ln','sqrt','pi','return ('+CXA.map(t=>t=='^'?'**':t).join('')+')')(x=>Math.sin(R(x)),x=>Math.cos(R(x)),x=>Math.tan(R(x)),Math.log10,Math.log,Math.sqrt,Math.PI);CXR=String(+(+v).toPrecision(10));CXA=[CXR]}catch(e){CXR='Error';CXA=[]}}
+ else{if(CXR!==''&&CXR!='Error'&&!/[0-9.]/.test(k)){}else if(CXR!==''){CXA=[]}CXR='';CXA.push(k)}
+ D()}
 function commit(i,m){S.st[i]=has(i)?(m?4:2):(m?3:1)}
 function nav(n,m){commit(S.i,m);S.i=n;if(!S.st[n])S.st[n]=1;draw()}
 function pick(j,c){const q=Q[S.i];if(q.t=='MCQ')S.ans[S.i]=[j];else{const a=S.ans[S.i];S.ans[S.i]=c?[...a,j]:a.filter(x=>x!=j)}touch(S.i);upd()}
@@ -163,17 +240,18 @@ function draw(){
  else body=q.o.map((o,j)=>`<label class=opt><input type=${q.t=='MCQ'?'radio':'checkbox'} name=o ${S.ans[S.i].includes(j)?'checked':''} onchange="pick(${j},this.checked)"><b>${LET[j]}.</b> <span>${o}</span></label>`).join('');
  const cnt=CL.map((_,k)=>S.st.filter(x=>x==k).length),cs=q.s;
  app.innerHTML=`<div class=wrap><div class=main>
- <div class=tabs>${secs.map(s=>`<button class="${s==cs?'on':''}" onclick="nav(${Q.findIndex(x=>x.s==s)},mk(S.i))">${CFG.secs[s]}</button>`).join('')}</div>
+ <div class=tabs>${secs.map((s,ti)=>STIME?`<button class="${s==cs?'on':''}" disabled>${ti<S.sec?'✓ ':ti>S.sec?'🔒 ':''}${CFG.secs[s]}<small>${secMin(s)} min</small></button>`:`<button class="${s==cs?'on':''}" onclick="nav(${Q.findIndex(x=>x.s==s)},mk(S.i))">${CFG.secs[s]}</button>`).join('')}</div>
  <div class=qh><b>Question ${S.i+1} of ${Q.length}</b><span>${q.t} &nbsp;|&nbsp; Marks: +${q.m} &nbsp;|&nbsp; ${pen(q)}</span></div>
  <div id=pk>${pkHtml()}</div>
- <div class=qb><p>${q.q}</p>${q.t=='MSQ'?'<small><i>One or more options may be correct.</i></small>':''}${body}</div>
- <div class=btns><button class="btn war" onclick="nav((S.i+1)%Q.length,1)">Mark for Review &amp; Next</button><button class=btn onclick="clr()">Clear Response</button><span class=sp style="flex:1"></span><button class=btn onclick="nav(Math.max(0,S.i-1),mk(S.i))">&lt; Previous</button><button class="btn pri" onclick="nav((S.i+1)%Q.length,0)">Save &amp; Next</button></div></div>
+ <div class=qb>${q.pass?'<div class=pass>'+q.pass+'</div>':''}<p>${q.q}</p>${q.t=='MSQ'?'<small><i>One or more options may be correct.</i></small>':''}${body}</div>
+ <div class=btns><button class="btn war" onclick="nav(nxt(),1)">Mark for Review &amp; Next</button><button class=btn onclick="clr()">Clear Response</button><span class=sp style="flex:1"></span><button class=btn onclick="nav(prv(),mk(S.i))">&lt; Previous</button><button class="btn pri" onclick="nav(nxt(),0)">Save &amp; Next</button></div></div>
  <div class=side><div class=who><img src="logo-icon.png" alt=""><div><b>${nm}</b><br><small>Emerging Sciences</small></div></div>
  <div class=leg style="grid-template-columns:1fr 1fr 1fr;padding:6px 8px"><span><i>${cnt[0]}</i>Not Visited</span><span><i class=n>${cnt[1]}</i>Not Ans.</span><span><i class=a>${cnt[2]}</i>Answered</span><span><i class=m>${cnt[3]}</i>Marked</span><span style="grid-column:span 2"><i class=am>${cnt[4]}</i>Ans. &amp; Marked</span></div>
  <div class=sh>${CFG.secs[cs]}${PICK[cs]?' — attempt any '+needOf(cs):''}</div><div class=pal>${Q.map((x,i)=>x.s==cs?`<button class="pb ${CL[S.st[i]]} ${i==S.i?'cur':''}" onclick="nav(${i},mk(S.i))">${i+1}</button>`:'').join('')}</div>
- <div style="padding:8px"><button class="go" style="width:100%" onclick="summary()">Submit Test</button></div></div></div>`;
+ <div style="padding:8px">${STIME&&S.sec<SEC.length-1?(SEARLY?`<button class="go" style="width:100%" onclick="secSubmit()">Submit Section</button>`:`<small style="color:#556">This section closes automatically when its time is over. You cannot go back to it.</small>`):`<button class="go" style="width:100%" onclick="summary()">Submit Test</button>`}</div></div></div>`;
  mth();
 }
+function secSubmit(){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><h3>Submit “${CFG.secs[SEC[S.sec]]}”?</h3><p>You cannot come back to this section after submitting. Remaining time of this section is not carried forward.</p><button class=btn onclick="this.closest('.ov').remove()">No, go back</button> <button class=go onclick="advance(false)">Yes, Submit Section</button></div>`;document.body.appendChild(o)}
 function summary(){
  const secs=[...new Set(Q.map(x=>x.s))];commit(S.i,mk(S.i));
  const rows=secs.map(s=>{const ix=Q.map((_,i)=>i).filter(i=>Q[i].s==s),c=k=>ix.filter(i=>S.st[i]==k).length;
@@ -190,18 +268,18 @@ function score(i){
  const v=parseFloat(a);return !isNaN(v)&&v>=q.a[0]-1e-6&&v<=q.a[1]+1e-6?q.m:(neg(q)?-neg(q):0);
 }
 function finish(){
- clearInterval(tm);onbeforeunload=null;document.body.classList.remove('testing');$('#timer').style.display='none';document.querySelectorAll('.ov').forEach(e=>e.remove());
+ S.done=true;clearInterval(tm);const cb=$('#calc');if(cb)cb.remove();$('#calcb').style.display='none';onbeforeunload=null;document.body.classList.remove('testing');$('#timer').style.display='none';document.querySelectorAll('.ov').forEach(e=>e.remove());
  const secs=[...new Set(Q.map(x=>x.s))];
  const sc=Q.map((_,i)=>score(i)),tot=secs.reduce((a,s)=>a+maxOf(s),0),req=secs.reduce((a,s)=>a+needOf(s),0),sum=sc.reduce((a,b)=>a+b,0);
  const att=Q.filter((_,i)=>has(i)&&counted(i)).length,ok=sc.filter(x=>x>0).length,bad=sc.filter(x=>x<0).length;
- const srows=secs.map(s=>{const ix=secIx(s);return `<tr><td>${CFG.secs[s]}</td><td>${(ix.reduce((a,i)=>a+sc[i],0)).toFixed(2)}</td><td>${maxOf(s)}</td></tr>`}).join('');
+ const srows=secs.map(s=>{const ix=secIx(s);const at=ix.filter(i=>has(i)&&counted(i)).length,co=ix.filter(i=>sc[i]>0).length;return `<tr><td>${CFG.secs[s]}</td><td>${(ix.reduce((a,i)=>a+sc[i],0)).toFixed(2)}</td><td>${maxOf(s)}</td><td>${at}</td><td>${co}</td><td>${at-co}</td></tr>`}).join('');
  const ans=(q,a)=>q.t=='NAT'?(a===''?'—':a):(a.length?[...a].sort().map(j=>LET[j]).join(', '):'—');
  const rev=Q.map((q,i)=>{const correct=q.t=='NAT'?(q.a[0]==q.a[1]?q.a[0]:q.a[0]+' to '+q.a[1]):q.a.map(j=>LET[j]).join(', ');
  const ign=has(i)&&!counted(i);
- return `<div class="rv ${sc[i]>0?'ok':sc[i]<0||(has(i)&&!ign)?'bad':''}"><b>Q${i+1}</b> · ${q.t} · <b>${sc[i]>0?'+':''}${+sc[i].toFixed(2)}</b> / ${q.m}${ign?'<p><i>⚠ Not evaluated: you answered more than '+PICK[q.s]+' questions in this section and only the first '+PICK[q.s]+' you answered count.</i></p>':''}<p>${q.q}</p>${q.o?'<ol type=A>'+q.o.map(o=>`<li>${o}</li>`).join('')+'</ol>':''}<p>Your answer: <b>${ans(q,S.ans[i])}</b> &nbsp;|&nbsp; Correct answer: <b>${correct}</b></p><p><i>Solution:</i> ${q.e}</p></div>`}).join('');
+ return `<div class="rv ${sc[i]>0?'ok':sc[i]<0||(has(i)&&!ign)?'bad':''}"><b>Q${i+1}</b> · ${q.t} · <b>${sc[i]>0?'+':''}${+sc[i].toFixed(2)}</b> / ${q.m}${ign?'<p><i>⚠ Not evaluated: you answered more than '+PICK[q.s]+' questions in this section and only the first '+PICK[q.s]+' you answered count.</i></p>':''}${q.pass?'<details><summary>Passage / data</summary><div class=pass>'+q.pass+'</div></details>':''}<p>${q.q}</p>${q.o?'<ol type=A>'+q.o.map(o=>`<li>${o}</li>`).join('')+'</ol>':''}<p>Your answer: <b>${ans(q,S.ans[i])}</b> &nbsp;|&nbsp; Correct answer: <b>${correct}</b></p><p><i>Solution:</i> ${q.e}</p></div>`}).join('');
  app.innerHTML=`<div class=card><h2>Result — ${nm}</h2><div class=big>${sum.toFixed(2)} / ${tot}</div>
  <p>Attempted: <b>${att}</b> · Correct: <b>${ok}</b> · Wrong: <b>${bad}</b> · Not attempted: <b>${Math.max(0,req-att)}</b> · Accuracy: <b>${att?Math.round(ok/att*100):0}%</b></p>
- <table><tr><th>Section</th><th>Score</th><th>Max</th></tr>${srows}</table>
+ <table><tr><th>Section</th><th>Score</th><th>Max</th><th>Attempted</th><th>Correct</th><th>Wrong</th></tr>${srows}</table>
  <button class="btn pri" onclick="location.reload()">Retake Test</button> <a class=btn href="mock.html" style="text-decoration:none;color:#000;display:inline-block">Back to Mock Tests</a>
  <h3>Detailed Solutions</h3>${rev}</div>`;
  mth();scrollTo(0,0);

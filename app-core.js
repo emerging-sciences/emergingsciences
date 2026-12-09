@@ -23,7 +23,7 @@ const mockOf=(ex,sid,p)=>(D.mocks||[]).filter(m=>m.e==ex.id&&m.s==sid&&(!p||sid!
    exam-level  : "s":"all"                    -> ALL subjects together (JEE = Physics+Chemistry+Maths, NEET = Physics+Chemistry+Biology). Card sits at the subject-list step.
    subject-level: "s":"full","p":"<subject id>" -> one subject's full test (e.g. Physics Full Test). Card sits inside that subject, above its topics. ---- */
 const ALL={id:'all',name:'Full-Length Mock Tests',icon:'📝',live:true},fullOf=p=>({id:'full',name:(PAP(p)?PAP(p).name+' ':'')+'Full Test',icon:'📝',live:true});
-function allCard(ex){const n=(D.mocks||[]).filter(m=>m.e==ex.id&&m.s=='all').length,nm=papersOf(ex).map(x=>x.name).join(' · '),
+function allCard(ex){const n=(D.mocks||[]).filter(m=>m.e==ex.id&&m.s=='all').length,nm=ex.mocksub||papersOf(ex).map(x=>x.name).join(' · '),
   h=`<span class="ic">📝</span><div class="fl-t"><h3>Full-Length Mock Tests</h3><small>All subjects together${nm?' — '+esc(nm):''}</small></div><span class="fl-n">${n?n+' test'+(n==1?'':'s')+' ›':'Coming soon'}</span>`;
  return n?`<a class="a-card full-card" href="mock.html?e=${ex.id}&s=all">${h}</a>`:`<div class="a-card full-card dim">${h}</div>`}
 /* Step numbers: 1 category -> 2 exam -> 3 subject (exams with papers) -> 4 topic. An exam without papers goes 2 exam -> 3 topic list (stepText). */
@@ -150,7 +150,7 @@ material(el){const sp=P.get('s'),ex0=EX(P.get('e'));if(ex0&&(sp=='syllabus'||sp=
 mock(el){const {ex,sub,p}=resolve();if(!ex){el.innerHTML=chooser('mock');return}
  if(!sub){el.innerHTML=stepView('mock',ex,p);return}
  const T=mockOf(ex,sub.id,p);
- el.innerHTML=`<section class="section"><div class="section-inner">${crumbs('mock',ex,sub.name,hasP(ex)?PAP(p):null)}<h1 class="a-h">${sub.icon} ${sub.name}</h1><p>${T.length} test${T.length==1?'':'s'}${sub.id=='all'?' · all subjects together'+(hasP(ex)?' ('+papersOf(ex).map(x=>esc(x.name)).join(' · ')+')':''):''}</p>${T.map(m=>`<a class="a-row" href="test.html?t=${m.id}"><span class="num">▶</span><span class="tt">${esc(m.t)}</span><span class="tag">${m.q} Qs · ${m.min} min</span></a>`).join('')||`<p>${sub.id=='all'?'Full-length mock tests for this exam are coming soon.':'Tests for this subject are coming soon.'}</p>`}</div></section>`},
+ el.innerHTML=`<section class="section"><div class="section-inner">${crumbs('mock',ex,sub.name,hasP(ex)?PAP(p):null)}<h1 class="a-h">${sub.icon} ${sub.name}</h1><p>${T.length} test${T.length==1?'':'s'}${sub.id=='all'?' · all subjects together'+(ex.mocksub?' ('+esc(ex.mocksub)+')':hasP(ex)?' ('+papersOf(ex).map(x=>esc(x.name)).join(' · ')+')':''):''}</p>${T.map(m=>`<a class="a-row" href="test.html?t=${m.id}"><span class="num">▶</span><span class="tt">${esc(m.t)}</span><span class="tag">${m.q} Qs · ${m.min} min</span></a>`).join('')||`<p>${sub.id=='all'?'Full-length mock tests for this exam are coming soon.':'Tests for this subject are coming soon.'}</p>`}</div></section>`},
 search(el){el.innerHTML=`<section class="section"><div class="section-inner"><h1 class="a-h">Search</h1><input id="q" class="a-in" placeholder="Search lectures, notes and mock tests…" value="${esc(P.get('q')||'')}"><div class="chips" id="stabs"></div><div id="res"></div></div></section>`;
  /* mock tests: found by title, exam (JAM, GATE…), subject / topic, or the words "mock" / "test" */
  const mockTopic=m=>m.s=='full'||m.s=='all'?null:S(m.s),

@@ -39,3 +39,16 @@ Mock test kholte hi us exam ke **official instructions** dikhte hain (`exam-info
 Jab tak kisi exam ka mock add nahi hota, card "Coming soon" dikhta hai.
 
 **Attempt any N of M** (jaise purana NEET / JEE Main Section B, CUET UG 40 of 50): mock ke `cfg` me `pick:{"B":10}` likho (section key : N). NTA ka rule chalta hai: agar N se zyada answer kiye to jo pehle N answer kiye vahi check hote hain, baaki ignore. Max marks me sirf N questions ginte hain. Test me upar ek line dikhti hai "answered: k" aur zyada answer karne par chetavani.
+
+## Naye exam ka mock banane ki checklist (SSC CGL Tier-I isi tarah bana hai)
+1. **Exam ke instructions** — `exam-info.js` me us exam ka block dekho / banao (`cgl`, `chsl`, `nda`…). Official pattern, marking, calculator, language likho. Hindi ke liye usi block me `hi:{short,org,asof,mode,lines:[…]}` daalo — tab mock ke instructions page par **English | हिन्दी** button aa jata hai (questions English hi rehte hain).
+   - **Sectional timer** wala exam: block me `secTime:15` (har section ke minutes; ya `{KEY:min}`). Tab har section ka apna timer chalta hai, section apne-aap band hota hai, peeche nahi ja sakte, bacha time aage nahi jata. Section ka order = `q` list me sections ka order. Kisi ek mock me band karna ho to `cfg.secTime:0`. Section time se pehle submit karne dena ho to `cfg.secEarly:true`.
+   - **Calculator**: block me `calc:''` (nahi), `'basic'` ya `'sci'` (on-screen calculator button). Kisi ek mock ke liye `cfg.calc` se override.
+2. **Marking rule** — `test.html` ke `RULES` me us exam ki entry (negative marking, note; Hindi note `hi:{MCQ:'…'}`). Mock ka exam id = test id ka pehla hissa (`cgl-t1-full-1` → `cgl`) ya `cfg.exam`.
+3. **Questions** — `mocks.js` me `'<id>':{cfg:{exam,title,minutes,secs:{KEY:'Name'},secsHi:{KEY:'हिंदी नाम'}},q:[…]}`. Ek section ke saare questions ek saath rakho. Passage / table wale questions me `pass:'<html>'` likho (passage question ke upar dikhta hai, result me bhi).
+4. **Listing** — `data.js` -> `mocks` me `{"id":"…","e":"<exam id>","s":"all","t":"…","q":100,"min":60}`. Exam block me `"mocksub":"Reasoning · GA · Quant · English"` likhoge to Full-Length card par subjects ka sahi naam dikhega.
+5. **Tier-II / alag stage** — mock id alag rakho (`cgl-t2-p1-1`) aur `cfg.info:'cgl2'`, `cfg.rule:'cgl2'` se `exam-info.js` / `RULES` ke alag block se instructions lo.
+6. Deploy ke baad `sw.js` ka `CACHE` number badha do taaki purani cached file na dikhe.
+
+**SSC CGL Tier-I (2026 pattern):** 4 section × 25 Q × 2 marks, 15 min har section, −0.50, calculator allowed nahi. Mock: `cgl-t1-full-1` (100 Q, solutions ke saath).
+

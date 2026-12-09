@@ -1344,6 +1344,7 @@ window.ES_DATA = {
    "note": "CGL 2026 Tier-I was held 30 Sep–30 Oct 2026 · next CGL date awaited",
    "site": "https://ssc.gov.in/",
    "desc": "Graduate-level posts in central ministries and departments. Quantitative Aptitude and General Awareness (including General Science).",
+   "mocksub": "Reasoning · General Awareness · Quantitative Aptitude · English",
    "papers": [
     "ma",
     "ph",
@@ -1797,7 +1798,9 @@ window.ES_DATA = {
    "drive": "1lbbw4SsGr1Qw-hGDbmgbTunKsVVTwEqu"
   }
  ],
- "mocks": [],
+ "mocks": [
+  {"id":"cgl-t1-full-1","e":"cgl","s":"all","t":"SSC CGL Tier-I Full Mock 1","q":100,"min":60}
+ ],
  "syllabus": [],
  "pyqs": [],
  "pyqPortals": {},
@@ -2540,7 +2543,7 @@ window.ES_DATA = {
    "e": "cgl",
    "t": "SSC CGL · Tier-I",
    "ed": "Tier-I pattern · Tier-II and later stages are in the SSC notification",
-   "sm": "60 minutes · 100 questions · 200 marks",
+   "sm": "60 minutes (15 per section) · 100 questions · 200 marks",
    "facts": [
     [
      "Mode",
@@ -2548,7 +2551,7 @@ window.ES_DATA = {
     ],
     [
      "Duration",
-     "60 minutes"
+     "60 minutes — sectional timer: 15 minutes per section"
     ],
     [
      "Questions / Marks",
@@ -2592,7 +2595,9 @@ window.ES_DATA = {
     ]
    ],
    "notes": [
-    "General Awareness includes General Science (Physics, Chemistry, Biology)."
+    "General Awareness includes General Science (Physics, Chemistry, Biology).",
+    "From the 2026 cycle every section has its own 15-minute timer. A closed section cannot be reopened and unused time is not carried to the next section; the section order is fixed by the exam system.",
+    "Calculator is not allowed. Reasoning, General Awareness and Quantitative Aptitude papers are in English and Hindi; English Comprehension is in English only."
    ],
    "pn": {
     "ma": [

@@ -1,7 +1,9 @@
 /* Official exam instructions — one block per exam. test.html shows the block of the exam a mock belongs to,
    so a JEE Main mock opens with JEE Main instructions, a NEET mock with NEET instructions, an NDA mock with NDA instructions, and so on.
    Key = exam id (same id as in data.js). The exam of a mock is read from cfg.exam, or from the start of the test id (jeemain-full-1 -> jeemain).
-   Fields: short (name shown), org, asof (which notification the text follows), mode, lines [html strings].
+   Fields: short (name shown), org, asof (which notification the text follows), mode, lines [html strings],
+   optional  secTime (minutes per section → sectional timer + no going back), calc ('' none | 'basic' | 'sci' on-screen calculator),
+   optional  hi:{short,org,asof,mode,lines} = the same block in Hindi (the English/हिन्दी button appears only when hi exists).
    A single mock can add its OWN extra lines in mocks.js -> cfg.instr:["…","…"] (shown under "Instructions for this mock"). */
 window.ES_EXAMINFO={
 jeemain:{short:'JEE Main',org:'National Testing Agency (NTA)',asof:'JEE (Main) 2027 Information Bulletin pattern',mode:'Computer Based Test',
@@ -53,10 +55,25 @@ navy:{short:'Navy Agniveer (SSR & MR)',org:'Indian Navy',asof:'01/2027 & 02/2027
  lines:['Stage I is the <b>Indian Navy Entrance Test (INET)</b>, an online objective test with sections such as English, Science, Mathematics and General Knowledge. You have to qualify in every section and in the total.',
   'The number of questions, the duration and the negative-marking rule are printed in the official notification and sample paper of the batch you apply for — the marking table above shows what this mock follows.',
   'Stage II (shortlisted candidates): physical fitness test, written examination and recruitment medical.']},
-cgl:{short:'SSC CGL (Tier-I)',org:'Staff Selection Commission (SSC)',asof:'SSC CGL Tier-I pattern',mode:'Computer Based Examination',
- lines:['Tier-I has <b>100 questions (200 marks)</b> in <b>60 minutes</b>: General Intelligence & Reasoning 25, General Awareness 25, Quantitative Aptitude 25, English Comprehension 25.',
+cgl:{short:'SSC CGL (Tier-I)',org:'Staff Selection Commission (SSC)',asof:'SSC CGL 2026 Tier-I pattern (sectional timing introduced in the 2026 cycle)',mode:'Computer Based Examination',
+ secTime:15,calc:'',
+ lines:['Tier-I has <b>100 questions (200 marks)</b> in <b>60 minutes</b>: General Intelligence & Reasoning 25, General Awareness 25, Quantitative Aptitude 25, English Comprehension 25 — <b>50 marks per section</b>.',
+  '<b>Sectional timer:</b> every section has its own <b>15 minutes</b>. When the 15 minutes are over the section closes by itself and the next one opens. You <b>cannot go back</b> to a closed section, and time left in one section is <b>not added</b> to the next.',
+  'You cannot choose which section comes first — the order is fixed by the exam system. This mock follows the order in which SSC lists the sections: Reasoning, General Awareness, Quantitative Aptitude, English.',
   'Correct answer <b>+2</b> · wrong answer <b>−0.50</b> · unanswered <b>0</b>.',
-  'General Awareness includes General Science (Physics, Chemistry, Biology).']},
+  'Reasoning, General Awareness and Quantitative Aptitude papers are available in English and Hindi; English Comprehension is in English only. <b>The questions of this mock are in English.</b>',
+  'General Awareness includes General Science (Physics, Chemistry, Biology).',
+  '<b>Calculator is not allowed</b> in the real exam (no phone, smart-watch or any electronic device). A pen and rough sheets are given at the exam console. This mock also has no calculator — practise calculations by hand.',
+  'Tier-I is a qualifying stage; the final merit is decided on Tier-II and the later stages given in the SSC notification.'],
+ hi:{short:'SSC CGL (टियर-I)',org:'कर्मचारी चयन आयोग (SSC)',asof:'SSC CGL 2026 टियर-I पैटर्न (2026 में सेक्शनल टाइमिंग लागू हुई)',mode:'कंप्यूटर आधारित परीक्षा',
+ lines:['टियर-I में <b>100 प्रश्न (200 अंक)</b> हैं और समय <b>60 मिनट</b> है: सामान्य बुद्धिमत्ता एवं तर्कशक्ति 25, सामान्य जागरूकता 25, संख्यात्मक अभियोग्यता 25, अंग्रेज़ी बोध 25 — हर सेक्शन के <b>50 अंक</b>।',
+  '<b>सेक्शनल टाइमर:</b> हर सेक्शन के लिए अलग <b>15 मिनट</b> हैं। 15 मिनट पूरे होते ही सेक्शन अपने-आप बंद हो जाता है और अगला खुल जाता है। बंद हो चुके सेक्शन में आप <b>वापस नहीं जा सकते</b> और एक सेक्शन का बचा समय अगले सेक्शन में <b>नहीं जुड़ता</b>।',
+  'पहले कौन-सा सेक्शन आएगा, यह आप चुन नहीं सकते — क्रम परीक्षा सिस्टम तय करता है। यह मॉक SSC द्वारा बताए गए क्रम का पालन करता है: रीज़निंग, सामान्य जागरूकता, क्वांट, अंग्रेज़ी।',
+  'सही उत्तर पर <b>+2</b> · गलत उत्तर पर <b>−0.50</b> · बिना उत्तर के <b>0</b> अंक।',
+  'रीज़निंग, सामान्य जागरूकता और क्वांट का प्रश्न-पत्र अंग्रेज़ी और हिंदी दोनों में मिलता है; अंग्रेज़ी बोध केवल अंग्रेज़ी में होता है। <b>इस मॉक के प्रश्न अंग्रेज़ी में हैं।</b>',
+  'सामान्य जागरूकता में सामान्य विज्ञान (भौतिकी, रसायन, जीव विज्ञान) शामिल है।',
+  'असली परीक्षा में <b>कैलकुलेटर की अनुमति नहीं है</b> (मोबाइल, स्मार्ट-वॉच या कोई इलेक्ट्रॉनिक उपकरण भी नहीं)। परीक्षा-कंसोल पर पेन और रफ़ शीट दी जाती हैं। इस मॉक में भी कैलकुलेटर नहीं है — गणना हाथ से करने का अभ्यास करें।',
+  'टियर-I केवल क्वालिफाइंग चरण है; अंतिम मेरिट टियर-II और आगे के चरणों से तय होती है (SSC अधिसूचना देखें)।']}},
 chsl:{short:'SSC CHSL (Tier-I)',org:'Staff Selection Commission (SSC)',asof:'SSC CHSL Tier-I pattern',mode:'Computer Based Examination',
  lines:['Tier-I has <b>100 questions (200 marks)</b> in <b>60 minutes</b>: English Language 25, General Intelligence 25, Quantitative Aptitude 25, General Awareness 25.',
   'Correct answer <b>+2</b> · wrong answer <b>−0.50</b> · unanswered <b>0</b>.']},
