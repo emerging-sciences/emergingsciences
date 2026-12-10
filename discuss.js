@@ -142,7 +142,7 @@ function composer(o) {
   let exam, topic;
   const meta = o.meta ? h("div", { class: "ds-meta" },
     (exam = h("select", { class: "ds-sel" }, EXAMS.map((x) => h("option", { value: x, text: x })))),
-    (topic = h("input", { type: "text", maxlength: 60, placeholder: "Topic (optional) e.g. Real Analysis", class: "ds-in" }))) : null;
+    (topic = h("input", { type: "text", maxlength: 60, placeholder: "Topic (optional) e.g. Electrostatics", class: "ds-in" }))) : null;
   const send = h("button", { type: "button", class: "ds-btn pri", text: o.label });
   send.addEventListener("click", async () => {
     if (st.busy) return;

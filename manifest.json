@@ -1,7 +1,7 @@
 {
   "name": "Emerging Sciences",
   "short_name": "EmergingSci",
-  "description": "Free Mathematics lectures and study material for IIT JAM, CUET PG, TIFR and science-based exams.",
+  "description": "Free Physics, Chemistry, Maths and Biology lectures and notes for class 11–12 and entrance exams: IISER, NEST, JEE, NEET, NDA, SSC and Railway.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

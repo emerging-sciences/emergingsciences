@@ -31,7 +31,7 @@ const stepText={lectures:'Step 3 — choose a subject',material:'Step 3 — choo
  step3Text={lectures:'Step 4 — choose a topic',material:'Step 4 — choose Syllabus, PYQs, Exam Pattern or a topic',mock:'Step 4 — choose the subject full test or a topic'};
 function dash(){const el=$('#dash');if(!el)return;const t=study()[day()]||0,g=goal(),pct=Math.min(100,t/g*100);
  const up=(D.exams||[]).filter(e=>days(e)>=0).sort((a,b)=>days(a)-days(b))[0];
- el.innerHTML=`<div class="a-card"><b>Daily goal</b><div class="bar"><i style="width:${pct}%"></i></div><small>${Math.floor(t/60)} / ${g/60} min · counts while a lecture plays</small></div>
+ const last=LS.g('last',null);el.innerHTML=`${last&&LEC(last.id)?`<a class="a-card resume" href="watch.html?id=${esc(last.id)}"><b>▶ Continue watching</b><small>${esc(last.n)} · ${esc(last.t)}</small></a>`:''}<div class="a-card"><b>Daily goal</b><div class="bar"><i style="width:${pct}%"></i></div><small>${Math.floor(t/60)} / ${g/60} min · counts while a lecture plays</small></div>
  <div class="a-card"><b>🔥 ${streak()} days</b><small>Study streak</small></div>
  ${up?`<a class="a-card" href="#exams"><b>${days(up)} days</b><small>to ${esc(up.short)} · ${esc(up.dateText)} (${esc(up.note)})</small></a>`:''}`}
 function examCard(e){return `<div class="exam-card x-card"><div class="exam-icon" style="background:${e.color}22;color:${e.color}">${e.tag}</div><div class="x-body">
@@ -40,12 +40,12 @@ function examCard(e){return `<div class="exam-card x-card"><div class="exam-icon
  ${e.dsrc?`<div class="x-src">Source: ${esc(e.dsrc)}${D.datesChecked?' · checked '+esc(D.datesChecked):''}</div>`:''}
  <div class="x-btns"><a class="x-go" href="lectures.html?e=${e.id}">▶ Lectures</a><a href="material.html?e=${e.id}">📄 Material</a><a href="mock.html?e=${e.id}">📝 Mock</a><a href="${e.site}" target="_blank" rel="noopener noreferrer">Official site ↗</a></div></div></div>`}
 function examPick(e,page){const n=hasP(e)&&page!='mock'?papersOf(e).length+' subjects':page=='mock'?(D.mocks||[]).filter(m=>m.e==e.id).length+' test'+((D.mocks||[]).filter(m=>m.e==e.id).length==1?'':'s'):page=='material'?e.subjects.filter(i=>D.material.some(m=>m.s==i&&inEx(m,e.id))).length+' of '+e.subjects.length+' subjects with PDFs':e.subjects.filter(i=>(S(i)||{}).live&&D.lectures.some(l=>l.s==i&&inEx(l,e.id))).length+' of '+e.subjects.length+' subjects live';
- return `<a class="a-card pick" href="${page}.html?e=${e.id}"><span class="pk" style="color:${e.color}">${e.short}</span><h3>${esc(e.name)}</h3><small>${esc(e.body)}</small><small>${n}</small><span class="x-cd">${cd(e)}</span></a>`}
+ return `<a class="a-card pick" href="${page}.html?e=${e.id}" style="--c:${e.color}"><h3 class="pk-t"><i class="pk-dot"></i>${esc(e.short)}</h3>${e.name!==e.short?`<small class="pk-n">${esc(e.name)}</small>`:''}<small>${esc(e.body)}</small><small>${n}</small><span class="x-cd">${cd(e)}</span></a>`}
 const CAT=id=>(D.cats||[]).find(x=>x.id==id);
 function chooser(page){const c=CAT(P.get('c')),H=pageTitle[page];
  if(!c)return `<section class="section"><div class="section-inner"><h1 class="a-h">${H}</h1><p>Step 1 — choose a category</p><div class="a-grid">${D.cats.map(k=>`<a class="a-card pick" href="${page}.html?c=${k.id}"><span class="pk">${k.icon}</span><h3>${esc(k.name)}</h3><small>${esc(k.desc)}</small><small>${D.exams.filter(e=>e.cat==k.id).length} exams</small></a>`).join('')}</div></div></section>`;
- return `<section class="section"><div class="section-inner"><div class="crumbs"><a href="${page}.html">${H}</a> › <span>${esc(c.name)}</span></div><h1 class="a-h">${c.icon} ${esc(c.name)}</h1><p>Step 2 — choose your exam</p><div class="a-grid">${D.exams.filter(e=>e.cat==c.id).map(e=>examPick(e,page)).join('')}</div></div></section>`}
-function crumbs(page,e,sub,pp){return `<div class="crumbs"><a href="${page}.html">${pageTitle[page]}</a>${e&&CAT(e.cat)?` › <a href="${page}.html?c=${e.cat}">${esc(CAT(e.cat).name)}</a>`:''}${e?` › <a href="${page}.html?e=${e.id}">${esc(e.short)}</a>`:''}${pp?` › <a href="${page}.html?e=${e.id}&p=${pp.id}">${esc(pp.name)}</a>`:''}${sub?` › <span>${esc(sub)}</span>`:''}</div>`}
+ return `<section class="section"><div class="section-inner"><div class="crumbs"><a href="${page}.html">${H}</a></div><h1 class="a-h">${c.icon} ${esc(c.name)}</h1><p>Step 2 — choose your exam</p><div class="a-grid">${D.exams.filter(e=>e.cat==c.id).map(e=>examPick(e,page)).join('')}</div></div></section>`}
+function crumbs(page,e,sub,pp){const cur=sub?'s':pp?'p':e?'e':'';return `<div class="crumbs"><a href="${page}.html">${pageTitle[page]}</a>${e&&CAT(e.cat)?` › <a href="${page}.html?c=${e.cat}">${esc(CAT(e.cat).name)}</a>`:''}${e&&cur!='e'?` › <a href="${page}.html?e=${e.id}">${esc(e.short)}</a>`:''}${pp&&cur!='p'?` › <a href="${page}.html?e=${e.id}&p=${pp.id}">${esc(pp.name)}</a>`:''}</div>`}
 function subjCards(page,ex,p){page=page||'lectures';const d=done(),q=`?e=${ex.id}${p?'&p='+p:''}&s=`,list=topicsOf(ex,p);
  const full=page=='mock'?[hasP(ex)?fullOf(p):ALL]:[];
  return `<div class="a-grid">`+(page=='material'?matExtra(ex,p):'')+full.concat(list).map(s=>{
@@ -68,7 +68,7 @@ function paperCards(page,ex){return `<div class="a-grid">`+(page=='mock'?allCard
   else if(page=='material'){const k=T.reduce((a,s)=>a+D.material.filter(m=>m.s==s.id).length,0);n=k?k+' PDFs · Syllabus · PYQs · Pattern':'Syllabus, PYQs & Exam Pattern'}
   else{const k=(D.mocks||[]).filter(m=>m.e==ex.id&&(m.s=='full'?(m.p||DEFP)==pp.id:T.some(s=>s.id==m.s))).length;n=k?k+' test'+(k==1?'':'s'):'Tests coming soon'}
   return `<a class="a-card" href="${page}.html?e=${ex.id}&p=${pp.id}"><span class="ic">${pp.icon}</span><h3>${esc(pp.name)}</h3><small>${n}</small></a>`}).join('')+`</div>`}
-function lecRow(l){const d=done(),sv=saved(),e=P.get('e');return `<a class="a-row lec" href="watch.html?id=${l.id}${e?'&e='+encodeURIComponent(e):''}"><span class="lec-th"><img loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(l.yt)}/mqdefault.jpg" alt=""><span class="ln">${esc(l.n)}</span></span><span class="tt"><span class="lt">${esc(l.t)}</span><span class="lm"><span class="tag">${l.k=='P'?'Practice':'Theory'}</span><span>${d[l.id]?'✅':''}${sv[l.id]?'🔖':''}</span></span></span></a>`}
+function lecRow(l){const d=done(),sv=saved(),e=P.get('e');return `<a class="a-row lec" href="watch.html?id=${l.id}${e?'&e='+encodeURIComponent(e):''}" title="${esc(l.t)}"><span class="lec-th"><img loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(l.yt)}/mqdefault.jpg" alt=""><span class="pl" aria-hidden="true"></span></span><span class="tt"><span class="lm"><span class="ln">${esc(l.n)}</span><span class="tag">${l.k=='P'?'Practice':'Theory'}</span><span class="st">${d[l.id]?'✅':''}${sv[l.id]?'🔖':''}</span></span><span class="lt">${esc(l.t)}</span></span></a>`}
 function matCard(m){const sv=saved();return `<div class="a-card"><h3>${esc(m.t)}</h3><small>${esc(m.d)}</small><div class="tags"><span class="tag">${m.k}</span><span class="tag">${S(m.s).name}</span></div>
  <div class="btns"><button onclick="ES.read('${m.id}')">📖 Read</button><a href="https://drive.google.com/uc?export=download&id=${m.drive}" target="_blank" rel="noopener">⬇ Download</a><button onclick="ES.save('${m.id}',this)">${sv[m.id]?'🔖 Saved':'🔖 Save'}</button></div></div>`}
 /* ---- Syllabus + year-wise PYQs (data.js: syllabus, pyqs, pyqPortals) ---- */
@@ -117,7 +117,7 @@ window.ES={
   o.innerHTML=`<div class="mbar"><b>${esc(m.t)}</b><span><button onclick="this.closest('.modal').classList.toggle('night')">🌙 Night</button><button onclick="this.closest('.modal').remove()">✕</button></span></div><iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay"></iframe>`;document.body.appendChild(o)},
  save(id,b){const on=toggle('saved',id);b.textContent=on?'🔖 Saved':'🔖 Save'}};
 const R={
-home(el){el.innerHTML=`<section class="section"><div class="section-inner"><div id="dash" class="a-grid3"></div></div></section>`;dash();
+home(el){el.innerHTML=`<section class="section"><div class="section-inner"><div id="dash" class="a-grid3"></div>${(D.updates||[]).length?`<div class="news a-card"><h3>📢 What's new</h3>${D.updates.slice(0,3).map(u=>`<p><b>${esc(u.date)}</b><span>${esc(u.text)}</span></p>`).join('')}</div>`:''}</div></section>`;dash();
  const sb=$('#es-stats');if(sb)sb.innerHTML=[[D.lectures.length,'Lectures'],[D.material.length,'Notes & PDFs'],[(D.mocks||[]).length,'Mock Tests'],[(D.exams||[]).length,'Exams']].map(x=>`<div class="stat-box"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const cc=$('#cat-chips');if(cc)cc.innerHTML=D.cats.map(k=>`<a href="#cat-${k.id}">${k.icon} ${esc(k.name)}</a>`).join('');
  const xl=$('#exam-list');if(xl)xl.innerHTML=D.cats.map(k=>`<h3 class="cat-h" id="cat-${k.id}">${k.icon} ${esc(k.name)}<small>${esc(k.desc)}</small></h3>`+D.exams.filter(e=>e.cat==k.id).map(examCard).join('')).join('')+`<p class="x-foot">Dates were checked on ${esc(D.datesChecked||'')} against each exam body's own announcement. “Date awaited” means no official date has been announced yet.</p>`},
@@ -127,10 +127,10 @@ lectures(el){const {ex,sub,p}=resolve();if(!ex){el.innerHTML=chooser('lectures')
  el.innerHTML=`<section class="section"><div class="section-inner">${crumbs('lectures',ex,sub.name,hasP(ex)?PAP(p):null)}<h1 class="a-h">${sub.icon} ${sub.name}</h1><p>${c} of ${L.length} completed</p>
  <div class="chips">${[['all','All'],['T','Theory'],['P','Practice']].map(([k,n])=>`<a class="${f==k?'on':''}" href="?e=${ex.id}&s=${s}&f=${k}">${n}</a>`).join('')}</div>${L.filter(l=>f=='all'||l.k==f).map(lecRow).join('')}</div></section>`},
 watch(el){const l=LEC(P.get('id'));if(!l){el.innerHTML=`<section class="section"><div class="section-inner">Lecture not found. <a href="lectures.html">All lectures</a></div></section>`;return}
- const L=LECS(l.s),i=L.indexOf(l),nx=L[i+1],auto=LS.g('auto',true);document.title=l.n+' '+l.t+' — Emerging Sciences';
+ const L=LECS(l.s),i=L.indexOf(l),nx=L[i+1],auto=LS.g('auto',true);document.title=l.n+' '+l.t+' — Emerging Sciences';LS.s('last',{id:l.id,n:l.n,t:l.t});
  el.innerHTML=`<section class="section"><div class="section-inner"><a href="lectures.html?e=${(EX(P.get('e'))&&EX(P.get('e')).subjects.includes(l.s)?P.get('e'):(examOf(l.s)||{}).id)||''}&s=${l.s}">← ${S(l.s).name}</a><h1 class="a-h">${l.n} · ${esc(l.t)}</h1>
  <div class="vid"><div id="yt"></div></div><div class="btns"><button id="bDone"></button><button id="bSave"></button><button id="bShare">🔗 Share</button><a href="material.html?e=${(EX(P.get('e'))&&EX(P.get('e')).subjects.includes(l.s)?P.get('e'):(examOf(l.s)||{}).id)||''}&s=${l.s}">📄 Notes</a>
- <label><input type="checkbox" id="auto" ${auto?'checked':''}> Auto-play next</label></div><div class="chips" id="spd">${[.75,1,1.25,1.5,2].map(x=>`<a href="#" data-v="${x}">${x}x</a>`).join('')}</div>
+ ${i>0?`<a href="watch.html?id=${L[i-1].id}">⏮ Previous</a>`:''}${nx?`<a href="watch.html?id=${nx.id}">Next ⏭</a>`:''}<label><input type="checkbox" id="auto" ${auto?'checked':''}> Auto-play next</label></div><div class="chips" id="spd">${[.75,1,1.25,1.5,2].map(x=>`<a href="#" data-v="${x}">${x}x</a>`).join('')}</div>
 <div id="cmts"></div><h2 class="a-h">Up next</h2>${L.slice(i+1,i+6).map(lecRow).join('')||'<p>Last lecture of this subject 🎉</p>'}</div></section>`;
  const bd=$('#bDone'),bs=$('#bSave'),paint=()=>{bd.textContent=done()[l.id]?'✅ Completed':'☐ Mark complete';bs.textContent=saved()[l.id]?'🔖 Saved':'🔖 Save'};paint();
  bd.onclick=()=>{toggle('done',l.id);paint()};bs.onclick=()=>{toggle('saved',l.id);paint()};$('#auto').onchange=e=>LS.s('auto',e.target.checked);
@@ -184,7 +184,7 @@ if(af){const subs=D.subjects.filter(s=>s.live).map(s=>s.name).concat(['Other / G
  af.innerHTML=`<div class="ask"><h1 class="a-h" style="margin-top:0">Ask a doubt</h1><p>Stuck on a problem? Send it to us — it's free.</p>
  <input id="dn" class="a-in" placeholder="Your name (optional)" maxlength="60">
  <select id="ds" class="a-in">${subs.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
- <textarea id="dq" class="a-in" rows="5" placeholder="Write your question... e.g. How do I check if (2xy)dx + (x²)dy = 0 is exact?"></textarea>
+ <textarea id="dq" class="a-in" rows="5" placeholder="Write your question... e.g. A 2 kg block slides down a 30° incline — how do I find its acceleration?"></textarea>
  <label class="photo">🖼 <span id="pn">Add a photo of the problem (optional)</span><input id="dp" type="file" accept="image/*" hidden></label>
  <button id="dsend" class="send">✈ Send via Telegram</button><small>🔒 No login needed</small><small id="dmsg"></small></div>`;
  $('#dp').onchange=e=>{$('#pn').textContent=e.target.files[0]?e.target.files[0].name:'Add a photo of the problem (optional)'};

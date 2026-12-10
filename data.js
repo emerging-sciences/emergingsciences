@@ -6,6 +6,7 @@
 // NEW EXAM    : copy a block in "exams", give a new id, set "cat" to a category id, and list its "papers" and "subjects". Leave "date" empty until the official date is out (then YYYY-MM-DD).
 // Same topic can sit in many exams: its lectures and PDFs are shared.
 window.ES_DATA = {
+  "links": {"youtube":"https://youtube.com/@EMS4518-k4s","telegram":"https://t.me/emer816","x":"https://x.com/emergingsc28041"},
  "goalMin": 30,
  "cats": [
   {

@@ -1,10 +1,9 @@
-const CACHE = "emerging-sciences-v23";
+const CACHE = "es-class12-v1";
 
 // Core pages and assets to keep available offline
 const CORE = [
   "./index.html",
   "./lectures.html",
-  "./community.html",
   "./material.html",
   "./about.html",
   "./contact.html",
@@ -16,18 +15,12 @@ const CORE = [
   "./mocks.js",
   "./support.html",
   "./support-data.js",
-  "./notes.html",
-  "./notes.js",
-  "./notes-data.js",
-  "./qr.js",
   "./nav.js",
   "./nav.css",
   "./more.html",
   "./style.css",
   "./app.css",
   "./theme.css",
-  "./about-build.css",
-  "./about-build.js",
   "./app.js",
   "./app-core.js",
   "./sheet-config.js",
@@ -49,7 +42,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("emerging-sciences-") && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("es-class12-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
